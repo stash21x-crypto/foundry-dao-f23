@@ -35,34 +35,38 @@ administrative controls before deploying with real assets.
 
 ## Build and test
 
-Clone the repository with its dependencies and run:
+Clone the repository with its dependencies and run the project's checks:
 
 ```sh
 git clone --recurse-submodules <repository-url>
 cd foundry-dao-f23
-forge build
-forge test
-forge fmt --check
+make
 ```
 
 The tests cover restricted token minting, direct access control on `Box`, and a
 successful proposal lifecycle from voting through delayed execution.
 
+Run individual tasks with `make build`, `make test`, `make fmt-check`, or
+`make clean`.
+
 ## Local development
 
-Run a local Ethereum node with `anvil`, then use `forge script` or your preferred
-deployment tooling to deploy and configure the contracts. A deployment should:
+The deployment script expects `PRIVATE_KEY`, `INITIAL_SUPPLY`, and `MIN_DELAY`
+in your local `.env` file. `INITIAL_SUPPLY` is in the token's smallest units
+(18 decimals), and `MIN_DELAY` is in seconds. Keep `.env` private and never
+commit a real key.
 
-1. Deploy the token and distribute voting tokens.
-2. Deploy the timelock and governor, then grant the governor the timelock's
-   proposer and executor roles.
-3. Transfer `Box` ownership (and any other governed contracts) to the timelock.
-4. Renounce the timelock admin role once configuration is complete.
-5. Delegate voting power for token holders before creating proposals.
+Set those variables in `.env`, then deploy by supplying the network RPC URL:
 
-Keep the timelock admin and token minter privileges in mind during deployment:
-the deployer initially holds both responsibilities unless ownership is
-transferred.
+```sh
+make deploy RPC_URL=https://your-network-rpc
+```
+
+The script mints the initial supply to the deployer, delegates that voting power
+to the deployer, grants the governor proposer and executor roles, transfers
+`Box` and token ownership to the timelock, and revokes the deployer's timelock
+admin role. The deployer therefore does not retain unilateral minting or
+timelock administration authority after deployment.
 
 ---
 
